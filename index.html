@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hilos del Valle — Granja, Tejidos y Villa</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Pixel-perfect Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Ambient / Day-Night & Interior Tint Overlay (handled in canvas, UI sits cleanly on top) -->
+
+    <!-- Top-Left HUD: Time, Day, Coins, Level & XP -->
+    <header id="hud-top-left" class="pixel-panel hud-card">
+      <div class="hud-row">
+        <span class="hud-badge day-badge" id="hud-day">Día 1</span>
+        <span class="hud-clock" id="hud-time">07:00</span>
+        <span class="hud-zone" id="hud-zone">Granja Dinemelly</span>
+      </div>
+      <div class="hud-row hud-stats-row">
+        <div class="coin-pill" title="Monedas">
+          <span class="px-icon icon-coin"></span>
+          <span id="hud-coins">120</span>
+        </div>
+        <div class="level-pill">
+          <span class="lvl-label" id="hud-level">Niv. 1</span>
+          <div class="xp-bar-wrap" title="Experiencia">
+            <div class="xp-bar-fill" id="hud-xp-fill"></div>
+          </div>
+          <span class="xp-text" id="hud-xp-text">0/60</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Top-Right HUD: Protagonist Needs (0-100) + Quick Audio -->
+    <aside id="hud-top-right" class="pixel-panel hud-card">
+      <div class="needs-grid">
+        <div class="need-item" title="Energía (0-100)">
+          <span class="need-lbl">⚡ Energía</span>
+          <div class="need-bar"><div class="need-fill energy" id="bar-energy"></div></div>
+          <span class="need-val" id="val-energy">100</span>
+        </div>
+        <div class="need-item" title="Hambre (100 = satisfecha)">
+          <span class="need-lbl">🍞 Hambre</span>
+          <div class="need-bar"><div class="need-fill hunger" id="bar-hunger"></div></div>
+          <span class="need-val" id="val-hunger">100</span>
+        </div>
+        <div class="need-item" title="Sed (100 = hidratada)">
+          <span class="need-lbl">💧 Sed</span>
+          <div class="need-bar"><div class="need-fill thirst" id="bar-thirst"></div></div>
+          <span class="need-val" id="val-thirst">100</span>
+        </div>
+        <div class="need-item" title="Sueño (100 = descansada)">
+          <span class="need-lbl">🌙 Sueño</span>
+          <div class="need-bar"><div class="need-fill sleep" id="bar-sleep"></div></div>
+          <span class="need-val" id="val-sleep">100</span>
+        </div>
+      </div>
+      <div class="hud-audio-row">
+        <button id="btn-music-toggle" class="pixel-btn small-btn" title="Música on/off">🎵 Música: ON</button>
+        <span id="hud-water-carry" class="water-pill" title="Agua en cubo">🪣 <span id="val-water-bucket">0/3</span></span>
+      </div>
+    </aside>
+
+    <!-- Contextual Interaction Prompt -->
+    <div id="context-prompt" class="pixel-panel hidden">
+      <span id="context-prompt-text">Haz clic izquierdo para interactuar</span>
+    </div>
+
+    <!-- Bottom Action Dock -->
+    <nav id="hud-bottom-dock" class="pixel-panel">
+      <button class="dock-btn" data-panel="inventory" title="Inventario (I)">🎒 Mochila</button>
+      <button class="dock-btn" data-panel="crafting" title="Recetas del Telar (C)">🧶 Telar</button>
+      <button class="dock-btn" data-panel="orders" title="Pedidos de Vecinos (P)">📜 Pedidos <span id="orders-badge" class="mini-badge hidden">0</span></button>
+      <button class="dock-btn" data-panel="upgrades" title="Mejoras de Granja (U)">🏡 Mejoras</button>
+      <button class="dock-btn" data-panel="relations" title="Vecinos y Relaciones (R)">💛 Villa</button>
+      <button class="dock-btn" data-panel="options" title="Opciones y Guardado (O)">⚙️ Opciones</button>
+    </nav>
+
+    <!-- Mini Controls Hint -->
+    <div id="controls-hint" class="pixel-chip">
+      Flechas: Mover &nbsp;|&nbsp; Clic Izq.: Interactuar &nbsp;|&nbsp; E: Acción rápida
+    </div>
+
+    <!-- Toast Notifications Stack -->
+    <div id="toast-container"></div>
+
+    <!-- Modal Overlay Container -->
+    <div id="modal-overlay" class="hidden" role="dialog" aria-modal="true">
+      <div id="modal-window" class="pixel-panel modal-box">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <span id="modal-icon"></span>
+            <h2 id="modal-title">Panel</h2>
+          </div>
+          <button id="modal-close" class="pixel-btn close-btn" aria-label="Cerrar">✕</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Title / Start Overlay (only briefly if desired or immediate play with music unlock) -->
+    <div id="welcome-banner" class="pixel-panel">
+      <h1>🧶 Hilos del Valle</h1>
+      <p>Eres <strong>Lina</strong>, una joven tejedora en <strong>Granja Dinemelly</strong>, junto a Villa Brisaverde. Cuida tus ovejas, recolecta fruta, teje en el telar, visita a tus vecinos y construye tu historia.</p>
+      <div class="welcome-actions">
+        <button id="btn-start-play" class="pixel-btn primary-btn">▶ Comenzar a Jugar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (ordered cleanly, works both via HTTP and file://) -->
+  <script src="js/config.js"></script>
+  <script src="js/data/items.js"></script>
+  <script src="js/data/recipes.js"></script>
+  <script src="js/data/upgrades.js"></script>
+  <script src="js/data/npcs.js"></script>
+  <script src="js/data/dialogues.js"></script>
+
+  <script src="js/graphics/pixelRenderer.js"></script>
+  <script src="js/graphics/tileset.js"></script>
+  <script src="js/graphics/sprites.js"></script>
+
+  <script src="js/world/maps.js"></script>
+  <script src="js/world/worldObjects.js"></script>
+
+  <script src="js/systems/audio.js"></script>
+  <script src="js/systems/inventory.js"></script>
+  <script src="js/systems/needs.js"></script>
+  <script src="js/systems/animals.js"></script>
+  <script src="js/systems/trees.js"></script>
+  <script src="js/systems/economy.js"></script>
+  <script src="js/systems/crafting.js"></script>
+  <script src="js/systems/relationships.js"></script>
+  <script src="js/systems/dialogue.js"></script>
+  <script src="js/systems/save.js"></script>
+
+  <script src="js/ui/hud.js"></script>
+  <script src="js/ui/modals.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
